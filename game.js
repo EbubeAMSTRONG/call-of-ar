@@ -113,8 +113,12 @@ function unlock() {
   audio ??= new AudioContext();
   audio.resume();
   window.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
-  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })
-    .catch(() => {}).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  goWide().catch(() => {});
+}
+// Sharing the invite or switching apps ends full screen, and the landscape lock with it.
+async function goWide() {
+  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
+  await screen.orientation.lock('landscape');
 }
 
 async function openCamera() {
@@ -142,6 +146,8 @@ function enterPlay() {
   $('radar').hidden = mode !== 'bots';
   banner('');
   keepAwake();
+  document.body.classList.remove('upright');
+  screen.orientation?.lock?.('landscape').catch(() => {}); // no tap needed while still full screen
   show('play');
 }
 
@@ -574,8 +580,10 @@ $('joinForm').addEventListener('submit', e => {
   unlock();
   enterRoom(() => net.join(code, myName(), handlers));
 });
-$('start').addEventListener('click', () => link?.start());
-$('again').addEventListener('click', () => { if (mode === 'bots') startBots(); else link?.start(); });
+$('start').addEventListener('click', () => { unlock(); link?.start(); });
+// Phones that cannot be turned by a page play upright.
+$('turn').addEventListener('click', () => goWide().catch(() => document.body.classList.add('upright')));
+$('again').addEventListener('click', () => { unlock(); if (mode === 'bots') startBots(); else link?.start(); });
 $('share').addEventListener('click', async () => {
   const url = `${location.origin}${location.pathname}?join=${link.code}`;
   try {
