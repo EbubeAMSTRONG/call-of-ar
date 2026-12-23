@@ -44,8 +44,13 @@ test('bad hits are ignored', () => {
   const room = playing();
   assert.equal(r.hit(room, 'p0', 'p0', T), null);
   assert.equal(r.hit(room, 'p0', 'ghost', T), null);
-  assert.ok(r.hit(room, 'p0', 'p1', T));
-  assert.equal(r.hit(room, 'p0', 'p1', T + 1), null, 'too fast');
+});
+
+test('bunched hits count, but not an endless stream', () => {
+  const room = playing(3);
+  let counted = 0;
+  for (let i = 0; i < 40; i++) if (r.hit(room, 'p0', i % 2 ? 'p1' : 'p2', T)) counted++;
+  assert.equal(counted, 10);
 });
 
 test('match ends on time and can be replayed', () => {

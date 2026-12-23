@@ -1,7 +1,8 @@
 // Match rules. No browser code here, so tests can run them in Node.
 export const HP = 100, DAMAGE = 10, MAX_PLAYERS = 4;
 export const MATCH_MS = 180_000, COUNTDOWN_MS = 3_000, DOWN_MS = 4_000, SHIELD_MS = 1_500;
-const MIN_SHOT_GAP_MS = 50;
+// Slow networks deliver hits in bunches, so allow a second's worth at once but cap the average rate.
+const SHOT_GAP_MS = 100, BURST_MS = 1_000;
 
 export const createRoom = () => ({ phase: 'lobby', startsAt: 0, endsAt: 0, players: [] });
 const find = (room, id) => room.players.find(p => p.id === id);
@@ -11,7 +12,7 @@ export function join(room, id, name) {
   if (room.players.length >= MAX_PLAYERS) return 'That room is full.';
   if (find(room, id)) return 'Already in the room.';
   const clean = String(name ?? '').trim().slice(0, 12) || 'Player ' + (room.players.length + 1);
-  room.players.push({ id, name: clean, hp: HP, tags: 0, outs: 0, ready: false, downUntil: 0, lastShot: 0 });
+  room.players.push({ id, name: clean, hp: HP, tags: 0, outs: 0, ready: false, downUntil: 0, shotClock: 0 });
   return null;
 }
 
@@ -23,7 +24,7 @@ export function leave(room, id, now) {
 
 export function start(room) {
   if (room.players.length < 2 || room.phase === 'ready' || room.phase === 'play') return false;
-  for (const p of room.players) Object.assign(p, { hp: HP, tags: 0, outs: 0, ready: false, downUntil: 0, lastShot: 0 });
+  for (const p of room.players) Object.assign(p, { hp: HP, tags: 0, outs: 0, ready: false, downUntil: 0, shotClock: 0 });
   room.phase = 'ready';
   return true;
 }
@@ -45,8 +46,10 @@ function beginIfReady(room, now) {
 export function hit(room, by, to, now) {
   const a = find(room, by), b = find(room, to);
   if (!a || !b || a === b || room.phase !== 'play' || now < room.startsAt || now >= room.endsAt) return null;
-  if (now < a.downUntil || now < b.downUntil + SHIELD_MS || now - a.lastShot < MIN_SHOT_GAP_MS) return null;
-  a.lastShot = now;
+  if (now < a.downUntil || now < b.downUntil + SHIELD_MS) return null;
+  const clock = Math.max(a.shotClock, now - BURST_MS) + SHOT_GAP_MS;
+  if (clock > now) return null;
+  a.shotClock = clock;
   b.hp -= DAMAGE;
   const out = b.hp <= 0;
   if (out) { a.tags++; b.outs++; b.hp = HP; b.downUntil = now + DOWN_MS; }
