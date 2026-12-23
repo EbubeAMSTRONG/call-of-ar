@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="description" content="Call of AR is laser tag through your phone camera. Fight waves of drones alone, or open a room for up to four friends.">
+<meta property="og:title" content="Call of AR">
+<meta property="og:description" content="Laser tag through your phone camera.">
+<title>Call of AR: laser tag through your phone camera</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,400..900&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><i id="rim"></i><i id="iris"></i></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<a id="play" href="../">Play</a>
+<p id="downed" aria-hidden="true" hidden></p>
+
+<main>
+  <section id="hero">
+    <div class="back"><h1 aria-label="Call of AR"><span aria-hidden="true">Call</span><span aria-hidden="true">of AR</span></h1></div>
+    <div class="front">
+      <p class="lead">Laser tag through your phone camera.</p>
+      <p class="hint"><span class="mouse">Move to aim, click to fire.</span><span class="touch">Tap a drone to fire.</span></p>
+    </div>
+  </section>
+
+  <section id="phone" class="on-shell">
+    <div class="back"><h2><span>Your phone,</span><span>armed</span></h2></div>
+    <div class="front">
+      <ul class="parts">
+        <li><strong>Camera</strong> Spots the person in your crosshair, so a shot only counts when you are on target.</li>
+        <li><strong>Motion sensor</strong> Drones hold their place in the room. Turn around to find the ones behind you.</li>
+        <li><strong>Browser</strong> Open the link and play. You never make an account.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="bots" class="on-ink">
+    <div class="back"><p class="giant" aria-hidden="true">Wave <b id="waveNum">1</b></p></div>
+    <div class="front">
+      <div class="copy">
+        <h2 class="small">Fight bots</h2>
+        <p>Drones come in from every side, more of them each wave. Every fifth wave brings a heavy one.</p>
+      </div>
+      <p id="waveInfo" class="stat" aria-hidden="true">3 drones</p>
+    </div>
+  </section>
+
+  <section id="friends">
+    <div class="back"><p class="giant" id="clock" aria-hidden="true">3:00</p></div>
+    <div class="front">
+      <div class="copy">
+        <h2 class="small">Fight friends</h2>
+        <p>Open a room, share the four-letter code, and up to four of you play. You have three minutes. Most tags wins.</p>
+      </div>
+      <p id="roomInfo" class="stat" aria-hidden="true">2 players</p>
+    </div>
+  </section>
+
+  <section id="start" class="on-shell">
+    <div class="back"><h2><span>Your turn</span></h2></div>
+    <div class="front">
+      <div class="go">
+        <ol>
+          <li>Open Call of AR on your phone.</li>
+          <li>Allow the camera and motion sensor.</li>
+          <li>Turn sideways, stand on one spot and fire.</li>
+        </ol>
+        <a class="big" href="../">Play now</a>
+        <figure><img src="qr.svg" width="148" height="148" alt="QR code that opens the game"><figcaption>On a computer? Scan this with your phone.</figcaption></figure>
+      </div>
+      <p class="safety">Play in a private, clear space and only aim at people who are playing. The game contains flashing lights. Tested on Android. <a href="https://github.com/EbubeAMSTRONG/call-of-ar">See the code on GitHub</a></p>
+    </div>
+  </section>
+</main>
+<script type="module" src="site.js"></script>
+</body>
+</html>
