@@ -1,0 +1,10 @@
+{
+  "name": "Call of AR", "short_name": "Call of AR", "id": "./", "start_url": "./", "scope": "./",
+  "description": "Laser tag through your phone camera.",
+  "display": "fullscreen", "orientation": "portrait",
+  "background_color": "#ff5a1f", "theme_color": "#ff5a1f",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

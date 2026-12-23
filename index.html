@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="description" content="Call of AR: laser tag through your phone camera. Fight drones alone or up to four friends.">
+<title>Call of AR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<video id="cam" playsinline muted></video>
+<canvas id="gl"></canvas>
+
+<main id="home" class="screen">
+  <h1><span>Call</span><span>of AR</span></h1>
+  <div class="deck">
+    <label class="field">Callsign
+      <input id="name" maxlength="12" autocomplete="off" placeholder="Pick a name">
+    </label>
+    <button id="bots" class="big">Fight bots<small id="best">Alone, wave after wave</small></button>
+    <button id="host" class="big">Fight friends<small>Open a room for 2 to 4</small></button>
+    <form id="joinForm">
+      <label class="field">Room code
+        <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      </label>
+      <button>Join</button>
+    </form>
+    <p id="homeMsg" class="msg" role="alert"></p>
+    <p class="safety">Play in a private, clear space. Stand on one spot. Only aim at people who are playing. Contains flashing lights.</p>
+  </div>
+</main>
+
+<main id="lobby" class="screen">
+  <p class="label">Room code</p>
+  <output id="roomCode"></output>
+  <button id="share" class="quiet">Share invite link</button>
+  <ul id="roster"></ul>
+  <p id="lobbyMsg" class="msg" role="status"></p>
+  <button id="start" class="big">Start match<small>3 minutes, most tags wins</small></button>
+  <button class="quiet leave">Leave room</button>
+</main>
+
+<main id="play" class="screen">
+  <div id="hurt"></div>
+  <header>
+    <div class="plate"><span id="hpNum">100</span><i id="hpBar"><b></b></i></div>
+    <div class="plate mid"><strong id="clock"></strong><span id="score"></span></div>
+    <button class="plate leave" aria-label="Leave match">Exit</button>
+  </header>
+  <canvas id="radar" width="176" height="176" aria-hidden="true"></canvas>
+  <ol id="feed" aria-live="polite"></ol>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="banner" role="status"></div>
+  <footer>
+    <button id="aim">Aim</button>
+    <button id="reload"><span id="ammo">24</span>Recharge</button>
+    <button id="fire">Fire</button>
+  </footer>
+</main>
+
+<main id="over" class="screen">
+  <h2 id="overTitle"></h2>
+  <ol id="podium"></ol>
+  <button id="again" class="big">Play again</button>
+  <p id="overMsg" class="msg" role="status"></p>
+  <button class="quiet leave">Back to start</button>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>
