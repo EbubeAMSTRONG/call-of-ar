@@ -14,7 +14,7 @@ body[data-screen=home], body[data-screen=lobby], body[data-screen=over] { backgr
 body.aiming #cam { transform: scale(1.6); }
 
 .screen { position: fixed; inset: 0; display: none; flex-direction: column; gap: var(--gap);
-  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 body[data-screen=home] #home, body[data-screen=lobby] #lobby,
 body[data-screen=play] #play, body[data-screen=over] #over { display: flex; }
 #home, #lobby, #over { overflow-y: auto; width: min(100%, 480px); margin: auto; }
@@ -53,15 +53,16 @@ button:disabled { opacity: .45; cursor: default; }
   border-bottom: 1px solid var(--ink); font-size: 24px; font-weight: 700; font-stretch: 75%; }
 #roster li span:last-child, #podium li span:last-child { font-weight: 400; font-size: 17px; font-stretch: 100%; align-self: center; }
 
-#play { color: var(--shell); pointer-events: none; padding-inline: 14px; }
+#play { color: var(--shell); pointer-events: none; padding-block: 10px; }
 #play button { pointer-events: auto; }
-#play header { display: flex; justify-content: space-between; align-items: stretch; gap: 8px; }
+#play header { display: grid; grid-template-columns: 1fr auto 1fr; justify-items: start; align-items: stretch; gap: 8px; }
 .plate { background: var(--plate); color: var(--shell); padding: 8px 14px; min-height: 48px; clip-path: var(--cut); font-weight: 700; }
 #hpNum { font-size: 24px; line-height: 1; }
 #hpBar { display: block; width: 84px; height: 5px; margin-top: 5px; background: #4b5357; }
 #hpBar b { display: block; height: 100%; background: var(--shell); transform-origin: left; transition: transform .15s; }
 #hpBar.low b { background: var(--flare); }
 .mid { text-align: center; }
+#play .leave { justify-self: end; font-size: 20px; }
 #clock { display: block; font-size: 22px; line-height: 1.1; font-stretch: 75%; font-variant-numeric: tabular-nums; }
 #score { font-size: 13px; font-weight: 500; }
 #radar { width: 88px; height: 88px; border-radius: 50%; background: var(--plate); }
@@ -88,4 +89,25 @@ button:disabled { opacity: .45; cursor: default; }
 #reload { background: var(--plate); color: var(--shell); padding: 6px 14px; font-size: 14px; min-height: 60px; min-width: 92px; clip-path: var(--cut); }
 #ammo { display: block; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
 @media (max-height: 640px) { .deck { gap: 8px; } h1 { font-size: 20vh; } .safety { font-size: 12px; } }
+@media (orientation: landscape) {
+  #home, #lobby, #over { width: min(100%, 980px); display: none; column-gap: 32px; row-gap: 8px; padding-block: 12px; align-content: center; }
+  body[data-screen=home] #home, body[data-screen=lobby] #lobby, body[data-screen=over] #over { display: grid; grid-template-columns: 1fr 1.15fr; }
+  h1 { font-size: min(21vw, 36vh); align-self: start; }
+  h2 { font-size: min(13vw, 30vh); }
+  .deck { margin-block: auto; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .deck > :not(.big) { grid-column: 1 / -1; }
+  .deck .big { font-size: 21px; padding: 10px 14px; }
+  .deck .big small { font-size: 13px; }
+  #lobby > *, #over > * { grid-column: 1; }
+  #roomCode { font-size: min(21vw, 42vh); }
+  #roster, #podium { grid-column: 2 !important; grid-row: 1 / span 3; }
+  #lobby .msg, #over .msg { grid-column: 2; grid-row: 4; }
+  #lobby .big, #over .big { grid-column: 2; grid-row: 5; }
+  #lobby .leave, #over .leave { grid-row: 5; align-self: end; }
+  .quiet { justify-self: start; }
+  #roster li, #podium li { padding: 6px 0; }
+  #feed { position: absolute; right: max(20px, env(safe-area-inset-right)); top: 68px; justify-items: end; }
+  #banner { top: 20%; }
+  #fire { margin-bottom: 20px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } #hurt.on { opacity: .35; } }

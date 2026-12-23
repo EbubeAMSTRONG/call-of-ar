@@ -23,9 +23,12 @@ scene.add(eye, sun, new THREE.HemisphereLight(0xffffff, 0x59493f, 2.2));
 const blaster = makeBlaster();
 eye.add(blaster);
 
+const LONG_SIDE = Math.tan(THREE.MathUtils.degToRad(31));
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   eye.aspect = innerWidth / innerHeight;
+  // A phone camera sees about 62 degrees along its long side, whichever way it is held.
+  eye.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(LONG_SIDE / Math.max(1, eye.aspect)));
   eye.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -111,7 +114,7 @@ function unlock() {
   audio.resume();
   window.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
   document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })
-    .then(() => screen.orientation?.lock?.('portrait')).catch(() => {});
+    .catch(() => {}).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 }
 
 async function openCamera() {
@@ -192,7 +195,7 @@ function spawnWave() {
     drones.push({
       mesh, boss, hp: boss ? 14 + solo.n * 2 : w.hp, radius: boss ? .75 : .42,
       angle: yaw() + (Math.random() * 2 - 1) * w.spread, drift: (Math.random() < .5 ? -1 : 1) * (.08 + Math.random() * .14),
-      height: -.3 + Math.random() * 1.8, dist: 16 + i * 1.5, stop: boss ? 7 : 4 + Math.random() * 3,
+      height: -.5 + Math.random() * 1.2, dist: 16 + i * 1.5, stop: boss ? 7 : 4 + Math.random() * 3,
       phase: Math.random() * 9, charge: 0, restUntil: now() + 1500 + Math.random() * 2500,
     });
     scene.add(mesh);
@@ -486,11 +489,12 @@ $('reload').addEventListener('click', reload);
 // ---------- Drawing ----------
 const radar = $('radar').getContext('2d');
 function drawRadar() {
+  const half = Math.atan(LONG_SIDE * Math.min(1, eye.aspect));
   radar.clearRect(0, 0, 176, 176);
   radar.save();
   radar.translate(88, 88);
   radar.fillStyle = 'rgb(238 240 234 / .22)';
-  radar.beginPath(); radar.moveTo(0, 0); radar.arc(0, 0, 84, -Math.PI / 2 - .35, -Math.PI / 2 + .35); radar.fill();
+  radar.beginPath(); radar.moveTo(0, 0); radar.arc(0, 0, 84, -Math.PI / 2 - half, -Math.PI / 2 + half); radar.fill();
   for (const d of drones) {
     const a = rules.turn(yaw(), d.angle), r = Math.min(78, d.dist * 9);
     radar.fillStyle = d.charge ? '#ff5a1f' : '#eef0ea';
@@ -536,7 +540,8 @@ function frame() {
     if (mode === 'friends') updateFriends(t);
     if (screenIs('play')) drawHud(t);
     const kick = Math.max(0, 1 - (t - shotAt) / 130), dip = reloadUntil ? Math.sin(Math.PI * (1 - (reloadUntil - t) / RELOAD_MS)) : 0;
-    rest.set(aiming ? 0 : .15, (aiming ? -.18 : -.4) - dip * .12, (aiming ? -1.3 : -1.5) + kick * .07);
+    const wide = eye.aspect > 1;
+    rest.set(aiming ? 0 : wide ? .32 : .15, (aiming ? -.18 : wide ? -.36 : -.4) - dip * .12, (aiming ? -1.3 : wide ? -1.7 : -1.5) + kick * .07);
     blaster.position.lerp(rest, Math.min(1, dt * 22));
     blaster.rotation.set(kick * .06 - dip * .5, aiming ? 0 : .13, 0);
     blaster.userData.flash.visible = kick > .55;
@@ -545,7 +550,7 @@ function frame() {
     eye.quaternion.identity();
     blaster.userData.flash.visible = false;
     blaster.userData.cells.forEach(c => { c.visible = true; });
-    blaster.position.set(.02, .24, -2.4);
+    if (eye.aspect > 1) blaster.position.set(-1, -.62, -3.8); else blaster.position.set(.02, .24, -2.4);
     blaster.rotation.set(.12, -Math.PI / 2 + .35 + (calm.matches ? 0 : Math.sin(t / 1800) * .3), 0);
   }
   const zoom = playing && aiming ? ZOOM : 1;
