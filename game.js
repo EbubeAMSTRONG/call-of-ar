@@ -1,6 +1,7 @@
 import { THREE, makeBlaster, makeDrone } from './models.js';
 import * as rules from './rules.js';
 import * as net from './net.js';
+import { makeSteady } from './steady.js';
 import { loadVision, look, personInCrosshair } from './vision.js';
 
 const $ = id => document.getElementById(id);
@@ -33,13 +34,16 @@ resize();
 // ---------- Where the phone points ----------
 const target = new THREE.Quaternion(), euler = new THREE.Euler(), Z = new THREE.Vector3(0, 0, 1);
 const lens = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), spin = new THREE.Quaternion();
-let hasMotion = false;
+const steady = makeSteady();
+let hasMotion = false, movedAt = 0;
 addEventListener('deviceorientation', e => {
   if (e.alpha === null || e.beta === null) return;
   hasMotion = true;
   const r = THREE.MathUtils.degToRad;
   euler.set(r(e.beta), r(e.alpha), -r(e.gamma), 'YXZ');
   target.setFromEuler(euler).multiply(lens).multiply(spin.setFromAxisAngle(Z, -r(screen.orientation?.angle ?? 0)));
+  target.fromArray(steady(target.toArray(), (e.timeStamp - movedAt) / 1000));
+  movedAt = e.timeStamp;
 });
 // Without motion sensors (a computer), drag to look around.
 let dragYaw = 0, dragPitch = 0;
@@ -335,7 +339,7 @@ function onState(next) {
   if (state.phase === 'ready' && before?.phase !== 'ready') return prepare();
   if (state.phase === 'over' && screenIs('play')) return endFriends();
   if (screenIs('lobby')) {
-    fillList('roster', state.players.map(p => [p.name, p.id === link.me ? 'You' : p.id === 'host' ? 'Host' : 'Joined']));
+    fillList('roster', state.players.map(p => [p.name, p.id === link.me ? 'You' : p.id === state.host ? 'Host' : 'Joined']));
     $('start').disabled = state.players.length < 2;
     text('lobbyMsg', !link.isHost ? 'Waiting for the host to start.'
       : state.players.length < 2 ? 'Send the code to a friend.' : state.players.length > 2 ? 'Stand apart. You will each mark where the others are.' : '');
